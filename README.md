@@ -40,7 +40,7 @@ Hipóteses: combustão completa; PCI da matéria seca; propriedades constantes; 
 - `vendor/`: Plotly 3.3.0, tradução pt-BR, KaTeX 0.16.25, fontes e licenças oficiais. Nenhuma CDN é necessária em execução.
 - `tests/model.test.js`: testes numéricos com o executor nativo do Node.js.
 - `package.json`: comandos de execução e teste, sem dependências npm.
-- `.github/workflows/pages.yml`: validação e publicação automática opcional por GitHub Actions.
+- `.github/workflows/pages.yml`: validação automática do modelo por GitHub Actions.
 
 ## Executar e testar localmente
 
@@ -71,7 +71,7 @@ Seis testes automatizados cobrem os valores de referência, umidade nula (15,7 M
 
 Para publicação simples, em **Settings → Pages → Build and deployment**, selecione **Deploy from a branch**, branch **main**, pasta **/(root)** e salve. O GitHub publica os arquivos estáticos sem servidor ou autenticação de visitantes.
 
-Alternativamente, selecione **GitHub Actions** e use o workflow incluído, que executa os testes antes de publicar. Escolha apenas um dos dois métodos.
+O workflow incluído executa os testes a cada envio à branch main. A publicação usa o workflow gerenciado do GitHub Pages (Deploy from a branch). O teste e a publicação são verificações independentes; rode os testes localmente antes de enviar alterações.
 
 Para futuras alterações, edite `style.css` (aparência), `app.js` (interface e gráficos) e `model.js` (cálculos e valores iniciais). Execute `npm test` e confira a interface antes de enviar alterações à branch `main`. A publicação do Pages é atualizada automaticamente após cada envio. Evite alterar o modelo físico sem atualizar também as equações, as unidades e os testes.
 

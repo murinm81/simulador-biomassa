@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,calculate} from '../model.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+test('validação numérica fornecida',()=>{const r=calculate(defaults);for(const [key,value] of Object.entries({dry:.7,water:.3,es:10.99,qs:.09405,ql:.6771,qa:.77115,total:10.21885,e:10.21885}))near(r[key],value);assert.equal(r.reduction.toFixed(2),'34.91')});
+test('umidade nula',()=>{const r=calculate({...defaults,u:0});near(r.e,15.7);near(r.qa,0);near(r.water,0);near(r.reduction,0)});
+test('100% de umidade',()=>{const r=calculate({...defaults,u:100});near(r.dry,0);near(r.es,0);near(r.e,-2.5705);near(r.total,-r.qa)});
+test('massa altera totais, preservando energia específica e umidade crítica',()=>{for(const m of [.1,10,1000]){const base=calculate(defaults),r=calculate({...defaults,m});near(r.e,base.e);near(r.total,base.total*m);near(r.qa,base.qa*m);near(r.critical,base.critical)}});
+test('saldo nulo e linearidade',()=>{const r=calculate(defaults);near(calculate({...defaults,u:r.critical}).e,0);near(calculate({...defaults,u:40}).e-calculate({...defaults,u:30}).e,-.1*r.b)});
+test('balanço da cascata e conservação de massa em todos os extremos',()=>{for(const m of [.1,1000])for(const u of [0,30,100])for(const pci of [5,35])for(const ti of [0,99])for(const ca of [4,4.3])for(const lv of [2000,2600]){const r=calculate({...defaults,m,u,pci,ti,ca,lv});near(r.dry+r.water,m);near(r.reference-r.displacement-r.qs-r.ql,r.total);assert.ok(Number.isFinite(r.e));}});
